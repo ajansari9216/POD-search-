@@ -1,0 +1,10 @@
+{
+  "name": "POD Search",
+  "description": "Mobile-first web app for riders to store and instantly search Proof of Delivery (POD) photos using OCR.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
