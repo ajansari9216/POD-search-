@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { PodImage } from '../types';
-import { ArrowLeft, Trash2, Share2, Download, Calendar, Tag, Loader2 } from 'lucide-react';
+import { ArrowLeft, Share2, Download, Calendar, Tag, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import toast from 'react-hot-toast';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
@@ -12,7 +12,6 @@ export default function PodDetail() {
   const navigate = useNavigate();
   const [pod, setPod] = useState<PodImage | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     fetchPod();
@@ -34,35 +33,6 @@ export default function PodDetail() {
       navigate(-1);
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleDelete = async () => {
-    if (!pod || !window.confirm('Are you sure you want to delete this POD?')) return;
-    setIsDeleting(true);
-    
-    try {
-      // Extract file path from URL (naive approach, assumes standard supabase format)
-      // https://xxx.supabase.co/storage/v1/object/public/pods/USER_ID/FILE_NAME.jpg
-      const urlParts = pod.image_url.split('/pods/');
-      if (urlParts.length > 1) {
-        const filePath = urlParts[1];
-        await supabase.storage.from('pods').remove([filePath]);
-      }
-
-      const { error } = await supabase
-        .from('pod_images')
-        .delete()
-        .eq('id', pod.id);
-        
-      if (error) throw error;
-      
-      toast.success('POD deleted successfully');
-      navigate(-1);
-    } catch (error) {
-      console.error(error);
-      toast.error('Failed to delete POD');
-      setIsDeleting(false);
     }
   };
 
@@ -129,13 +99,6 @@ export default function PodDetail() {
           </button>
           <button onClick={handleDownload} className="p-2 rounded-full hover:bg-zinc-900 transition-colors text-zinc-400 hover:text-white">
             <Download className="w-5 h-5" />
-          </button>
-          <button 
-            onClick={handleDelete}
-            disabled={isDeleting} 
-            className="p-2 rounded-full hover:bg-red-900/30 transition-colors text-red-500 hover:text-red-400 ml-2"
-          >
-            {isDeleting ? <Loader2 className="w-5 h-5 animate-spin" /> : <Trash2 className="w-5 h-5" />}
           </button>
         </div>
       </header>
